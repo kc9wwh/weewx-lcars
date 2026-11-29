@@ -40,3 +40,7 @@ jobs:
           gradle-version: "8.10.2"
       - name: Run Android unit tests
         run: gradle -p widgets/android testDebugUnitTest --no-daemon
+      - name: Validate release notes generation
+        run: |
+          VER="$(python3 -c 'import re; print(re.search(r"VERSION = \"([^\"]+)\"", open("install.py").read()).group(1))')"
+          scripts/release-notes.py "$VER" >/dev/null

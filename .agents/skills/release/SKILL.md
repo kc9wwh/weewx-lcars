@@ -53,7 +53,9 @@ Use this skill when cutting or re-tagging a `weewx-lcars` release.
    - Set `VERSION = "<version>"`.
 2. Update `skins/LCARS/skin.conf`:
    - Set `SKIN_VERSION = <version>`.
-3. Update `CHANGELOG.md`:
+3. Update `widgets/android/app/build.gradle.kts`:
+   - Set fallback `resolvedVersionName` to `"<version>"`.
+4. Update `CHANGELOG.md`:
    - Prepend a `## <version> (<YYYY-MM-DD>)` section above the previous release heading, summarizing user-facing changes since `<last-tag>` in the same concise bullet style used in `CHANGELOG.md`.
 
 ## 4. Validate Build & Diff
@@ -63,18 +65,23 @@ Use this skill when cutting or re-tagging a `weewx-lcars` release.
    scripts/build.sh "<version>"
    ```
    Confirm it exits `0` and reports `Built dist/weewx-lcars-<version>.zip and dist/weewx-lcars.zip`.
-2. Review the diff and working tree:
+2. Preview the generated GitHub Release notes:
+   ```bash
+   scripts/release-notes.py "<version>"
+   ```
+   Confirm it exits `0` and includes the `CHANGELOG.md` highlights and install instructions.
+3. Review the diff and working tree:
    ```bash
    git status -s
    git diff
    ```
-   Confirm only `install.py`, `skins/LCARS/skin.conf`, and `CHANGELOG.md` are modified.
+   Confirm only `install.py`, `skins/LCARS/skin.conf`, `widgets/android/app/build.gradle.kts`, and `CHANGELOG.md` are modified.
 
 ## 5. Commit, Tag, and Push
 
 1. Stage and commit the release bump on `main`:
    ```bash
-   git add install.py skins/LCARS/skin.conf CHANGELOG.md
+   git add install.py skins/LCARS/skin.conf widgets/android/app/build.gradle.kts CHANGELOG.md
    git commit -m "chore: release v<version>"
    ```
 2. If replacing an existing tag (only after explicit user confirmation):

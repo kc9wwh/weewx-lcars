@@ -3,6 +3,17 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag (e.g. v0.4.0)"
+        required: true
+        type: string
+      notes_only:
+        description: "Only regenerate and update release notes (skip builds)"
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: write
@@ -12,32 +23,61 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Resolve release tag
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          echo "RELEASE_TAG=${TAG}" >> "$GITHUB_ENV"
+          echo "RELEASE_VERSION=${TAG#v}" >> "$GITHUB_ENV"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Render test
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.notes_only }}
         run: |
           pip install weewx
           WORK=$RUNNER_TEMP/lcars scripts/test-render.sh
       - name: Build extension zip
-        run: scripts/build.sh "${GITHUB_REF_NAME#v}"
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.notes_only }}
+        run: scripts/build.sh "${RELEASE_VERSION}"
       - uses: actions/setup-java@v4
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.notes_only }}
         with:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.notes_only }}
         with:
           gradle-version: "8.10.2"
       - name: Test and build Android widget APK
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.notes_only }}
         run: |
-          VER="${GITHUB_REF_NAME#v}"
-          gradle -p widgets/android testDebugUnitTest assembleDebug -PappVersion="$VER" --no-daemon
-          cp widgets/android/app/build/outputs/apk/debug/app-debug.apk "dist/weewx-lcars-android-${VER}.apk"
+          gradle -p widgets/android testDebugUnitTest assembleDebug -PappVersion="${RELEASE_VERSION}" --no-daemon
+          cp widgets/android/app/build/outputs/apk/debug/app-debug.apk "dist/weewx-lcars-android-${RELEASE_VERSION}.apk"
           cp widgets/android/app/build/outputs/apk/debug/app-debug.apk dist/weewx-lcars-android.apk
+      - name: Generate release notes
+        run: |
+          mkdir -p dist
+          scripts/release-notes.py "${RELEASE_VERSION}" --repo "${GITHUB_REPOSITORY}" > dist/RELEASE_NOTES.md
       - name: Publish release
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.notes_only }}
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: ${{ env.RELEASE_TAG }}
+          body_path: dist/RELEASE_NOTES.md
           files: |
             dist/*.zip
             dist/*.apk
-          generate_release_notes: true
+      - name: Update release notes
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.notes_only }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: ${{ env.RELEASE_TAG }}
+          body_path: dist/RELEASE_NOTES.md
