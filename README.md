@@ -13,6 +13,7 @@ An LCARS-style skin for [WeeWX](https://weewx.com) 5, built on the Titan.DS colo
 | `kiosk.html` | 16:9 wall display with segmented meters; scales to any screen and reloads itself |
 | `yesterday` / `week` / `month` / `year` | Recorded extremes and aggregated charts for the period |
 | `history.html` | Consolidated history & archive: all-time extremes, heat-tinted monthly climate matrices, historical charts, per-year/month archive pages, and NOAA reports |
+| `current.json` | Machine-readable current readings, daily extremes, secondary sensors, and alert thresholds for external widgets |
 
 Tested against WeeWX 5.1.0, 5.5.2 and 5.6.0.
 
@@ -74,6 +75,13 @@ The console evaluates active US National Weather Service (NWS) alerts first, fol
 Narrow screens (`<= 860px`) switch from the left rail to a slim top LCARS elbow bar, a 2-column primary reading grid, compact wire-connected sensor rows, and a bottom navigation dock with an auxiliary drawer (`More`) for all 8 views, quick refresh, and app installation. The wall display (`kiosk.html`) also adapts into a scrollable 3×2 vertical meter console when viewed in phone portrait orientation while keeping the scaled 16:9 stage in landscape.
 
 `manifest.webmanifest` and `sw.js` enable Progressive Web App installation on iOS and Android (Add to Home Screen / Install app) with offline shell caching and automatic stale-data refresh on resume. Service workers and browser install prompts require serving the site over **HTTPS** (or `localhost` for testing).
+
+## Desktop & Mobile Widgets
+
+Each report cycle also writes `current.json` alongside `index.html` with current readings, daily extremes, secondary sensors, and station alert thresholds. Both companion widgets fetch `current.json` first and fall back automatically to parsing `index.html` on older deployments:
+
+- **KDE Plasma 6 (Bazzite / Linux)**: Resizable desktop console and taskbar panel pill (`org.roskos.lcarsweather`) with transparent backdrop by default (`0%–100%` configurable), Open-Meteo 3-day projection, and NWS/threshold alert states. Install into `~/.local/share/plasma/plasmoids/` with `./widgets/plasma/install.sh` — see [widgets/plasma/README.md](widgets/plasma/README.md).
+- **Android (Pixel / Android 8–15)**: Native Kotlin + Jetpack Glance home-screen widget (`me.roskos.lcarsweather`) with resizable compact pill, standard console, and expanded telemetry layouts, transparent backdrop by default (`0%–100%` configurable), and `WorkManager` background sync. Install the APK from [Releases](https://github.com/kc9wwh/weewx-lcars/releases) or build via Podman — see [widgets/android/README.md](widgets/android/README.md).
 
 ## FAQ
 
@@ -168,13 +176,30 @@ scripts/build.sh                     # dist/weewx-lcars-<version>.zip and dist/w
 
 `test-render.sh` runs on every push via GitHub Actions against several WeeWX versions; the rendered site is attached to each run as an artifact.
 
+### Containerized development (Podman)
+
+You can run WeeWX skin render tests, zip builds, Android unit tests, and Android APK builds inside a rootless Podman container without installing Java, the Android SDK, Gradle, or WeeWX on your host:
+
+```bash
+scripts/podman.sh test-skin             # run test-render.sh inside Podman
+scripts/podman.sh build-android         # build dist/weewx-lcars-android.apk
+scripts/podman.sh build-all             # test-skin + build-skin + test-android + build-android
+scripts/podman.sh shell                 # interactive shell inside the container
+```
+
 ### Layout
 
 ```
 install.py                  weectl extension installer (version lives here)
+Containerfile               Podman dev/build image (WeeWX 5, OpenJDK 17, Gradle, Android SDK 35)
+scripts/podman.sh           rootless Podman wrapper for skin & Android builds/tests
+widgets/
+  plasma/                   KDE Plasma 6 widget (org.roskos.lcarsweather) & install.sh
+  android/                  Android Jetpack Glance widget app (me.roskos.lcarsweather)
 skins/LCARS/
   skin.conf                 settings, labels, generator config
   index.html.tmpl           console
+  current.json.tmpl         machine-readable current readings feed
   radar.html.tmpl           radar scope
   kiosk.html.tmpl           wall display
   history.html.tmpl         consolidated history & archive console
@@ -195,9 +220,9 @@ Template notes: WeeWX's `$obs.label` needs `[key]` access, while `$unit.label` a
 
 ### Releasing
 
-1. Bump `VERSION` in `install.py` and `SKIN_VERSION` in `skins/LCARS/skin.conf`, and add a `CHANGELOG.md` entry.
-2. Tag and push: `git tag v0.2.0 && git push --tags`.
-3. The Release workflow runs the render test, builds both zips (`weewx-lcars-<version>.zip` and `weewx-lcars.zip`), and attaches them to a GitHub release.
+1. Bump `VERSION` in `install.py`, `SKIN_VERSION` in `skins/LCARS/skin.conf`, and `resolvedVersionName` in `widgets/android/app/build.gradle.kts`, and add a `CHANGELOG.md` entry.
+2. Tag and push: `git tag v0.4.0 && git push --tags`.
+3. The Release workflow runs the WeeWX render test and Android unit tests, builds both extension zips (`weewx-lcars-<version>.zip` and `weewx-lcars.zip`) and the Android widget APKs (`weewx-lcars-android-<version>.apk` and `weewx-lcars-android.apk`), and attaches them to a GitHub release.
 
 ## Data sources
 

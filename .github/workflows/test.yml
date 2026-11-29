@@ -26,3 +26,17 @@ jobs:
           name: rendered-site-weewx-${{ matrix.weewx }}
           path: ${{ runner.temp }}/lcars/station/public_html/lcars
           if-no-files-found: ignore
+
+  android-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+      - name: Run Android unit tests
+        run: gradle -p widgets/android testDebugUnitTest --no-daemon

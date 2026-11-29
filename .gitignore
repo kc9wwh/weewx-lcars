@@ -2,3 +2,7 @@ dist/
 __pycache__/
 *.pyc
 .DS_Store
+widgets/android/.gradle/
+widgets/android/build/
+widgets/android/app/build/
+widgets/android/local.properties

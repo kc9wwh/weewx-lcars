@@ -1,0 +1,20 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Josh Roskos"
+            }
+        ],
+        "Category": "Online Services",
+        "Description": "Titan.DS LCARS weather telemetry widget for weewx-lcars",
+        "EnabledByDefault": true,
+        "Icon": "weather-clouds",
+        "Id": "org.roskos.lcarsweather",
+        "License": "MIT",
+        "Name": "LCARS Weather Console",
+        "Version": "1.0.0",
+        "Website": "https://github.com/kc9wwh/weewx-lcars"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

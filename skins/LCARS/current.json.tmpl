@@ -1,0 +1,133 @@
+#import json, math
+#include "inc/setup.inc"
+#set $_num = lambda v: None if v is None or (isinstance(v, float) and (math.isnan(v) or math.isinf(v))) else v
+#set $_dots = []
+#for $o in ['outTemp', 'outHumidity', 'windSpeed', 'rain'] + $secondary
+#try
+#silent $_dots.append(bool($getattr($current, $o).has_data))
+#except
+#silent $_dots.append(False)
+#end try
+#end for
+#set $_sec = []
+#for $o in $secondary
+#try
+#set $_c = $getattr($current, $o)
+#set $_ok = bool($_c.has_data)
+#except
+#set $_ok = False
+#end try
+#if $_ok
+#set $_d = $getattr($day, $o)
+#silent $_sec.append({
+  'key': str($o),
+  'label': str($obs.label[$o]),
+  'value': $_num($_c.raw),
+  'formatted': str($_c.formatted),
+  'unit': str($getattr($unit.label, $o)).strip(),
+  'minFormatted': str($_d.min.formatted),
+  'maxFormatted': str($_d.max.formatted),
+  'highlight': bool($o == $hot),
+})
+#end if
+#end for
+#if $day.windrun.has_data
+#silent $_sec.append({
+  'key': 'windrun',
+  'label': str($obs.label.windrun),
+  'value': $_num($day.windrun.sum.raw),
+  'formatted': str($day.windrun.sum.formatted),
+  'unit': str($unit.label.windrun).strip(),
+  'minFormatted': '',
+  'maxFormatted': 'Today',
+  'highlight': False,
+})
+#end if
+#set $_payload = {
+  'version': 1,
+  'station': {
+    'title': str($stn),
+    'location': str($station.location),
+    'hardware': str($station.hardware),
+    'altitude': str($station.altitude),
+    'lat': $_num($station.latitude_f),
+    'lon': $_num($station.longitude_f),
+  },
+  'updated': {
+    'epoch': $_num($current.dateTime.raw),
+    'time': str($current.dateTime.format("%H:%M")),
+    'date': str($current.dateTime.format("%d.%m.%Y")),
+    'sunrise': str($almanac.sunrise.format("%H:%M")),
+    'sunset': str($almanac.sunset.format("%H:%M")),
+  },
+  'config': {
+    'forecast': bool($fc_on),
+    'forecastDays': int($fc_days),
+    'nwsAlerts': str($Extras.get('nws_alerts', 'true')).lower() in ('true', 'yes', '1'),
+    'amberGust': float($Extras.get('amber_gust', 40)),
+    'amberPop': float($Extras.get('amber_precip_probability', 80)),
+  },
+  'units': {
+    'temp': {'type': str($unit.unit_type.outTemp), 'label': str($unit.label.outTemp).strip()},
+    'speed': {'type': str($unit.unit_type.windSpeed), 'label': str($unit.label.windSpeed).strip()},
+    'rain': {'type': str($unit.unit_type.rain), 'label': str($unit.label.rain).strip()},
+    'humidity': {'type': 'percent', 'label': str($unit.label.outHumidity).strip()},
+  },
+  'primary': {
+    'outTemp': {
+      'label': str($obs.label.outTemp),
+      'value': $_num($current.outTemp.raw),
+      'formatted': str($current.outTemp.formatted),
+      'unit': str($unit.label.outTemp).strip(),
+      'unitType': str($unit.unit_type.outTemp),
+      'lo': $_num($day.outTemp.min.raw),
+      'loFormatted': str($day.outTemp.min.formatted),
+      'loTime': str($day.outTemp.mintime.format("%H:%M")),
+      'hi': $_num($day.outTemp.max.raw),
+      'hiFormatted': str($day.outTemp.max.formatted),
+      'hiTime': str($day.outTemp.maxtime.format("%H:%M")),
+    },
+    'outHumidity': {
+      'label': str($obs.label.outHumidity),
+      'value': $_num($current.outHumidity.raw),
+      'formatted': str($current.outHumidity.formatted),
+      'unit': str($unit.label.outHumidity).strip(),
+      'unitType': 'percent',
+      'lo': $_num($day.outHumidity.min.raw),
+      'loFormatted': str($day.outHumidity.min.formatted),
+      'loTime': str($day.outHumidity.mintime.format("%H:%M")),
+      'hi': $_num($day.outHumidity.max.raw),
+      'hiFormatted': str($day.outHumidity.max.formatted),
+      'hiTime': str($day.outHumidity.maxtime.format("%H:%M")),
+    },
+    'windSpeed': {
+      'label': str($obs.label.windSpeed),
+      'value': $_num($current.windSpeed.raw),
+      'formatted': str($current.windSpeed.formatted),
+      'unit': str($unit.label.windSpeed).strip(),
+      'unitType': str($unit.unit_type.windSpeed),
+      'dir': str($current.windDir.ordinal_compass),
+      'dirDeg': $_num($current.windDir.raw),
+      'avg': str($day.windSpeed.avg),
+      'gust': $_num($day.windGust.max.raw),
+      'gustFormatted': str($day.windGust.max.formatted),
+      'gustTime': str($day.windGust.maxtime.format("%H:%M")),
+    },
+    'rain': {
+      'label': str($obs.label.rain) + ' today',
+      'value': $_num($day.rain.sum.raw),
+      'formatted': str($day.rain.sum.formatted),
+      'unit': str($unit.label.rain).strip(),
+      'unitType': str($unit.unit_type.rain),
+      'rate': str($current.rainRate),
+      'maxRateFormatted': str($day.rainRate.max.formatted),
+    },
+  },
+  'secondary': $_sec,
+  'sensors': {
+    'reporting': sum($_dots),
+    'total': len($_dots),
+    'dots': $_dots,
+  },
+}
+$json.dumps($_payload, allow_nan=False)

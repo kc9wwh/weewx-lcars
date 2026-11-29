@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LCARS Weather</string>
+    <string name="widget_name">LCARS Weather Console</string>
+    <string name="widget_description">Titan.DS LCARS weather telemetry widget for weewx-lcars</string>
+</resources>

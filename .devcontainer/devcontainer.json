@@ -1,0 +1,18 @@
+{
+  "name": "weewx-lcars (Podman)",
+  "build": {
+    "dockerfile": "../Containerfile",
+    "context": ".."
+  },
+  "workspaceFolder": "/workspace",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,Z",
+  "runArgs": [
+    "--userns=keep-id"
+  ],
+  "mounts": [
+    "source=weewx-lcars-gradle-cache,target=/cache/gradle,type=volume"
+  ],
+  "remoteEnv": {
+    "GRADLE_USER_HOME": "/cache/gradle"
+  }
+}

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+
+  <group name="General">
+    <entry name="siteUrl" type="String">
+      <default>https://wx.roskos.me</default>
+    </entry>
+    <entry name="refreshSeconds" type="Int">
+      <default>300</default>
+    </entry>
+    <entry name="showForecast" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="showAlerts" type="Bool">
+      <default>true</default>
+    </entry>
+  </group>
+
+  <group name="Appearance">
+    <entry name="showSecondary" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="compactShowWind" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="backdropOpacity" type="Int">
+      <default>0</default>
+    </entry>
+    <entry name="showRail" type="Bool">
+      <default>true</default>
+    </entry>
+  </group>
+
+</kcfg>

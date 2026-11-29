@@ -21,8 +21,23 @@ jobs:
           WORK=$RUNNER_TEMP/lcars scripts/test-render.sh
       - name: Build extension zip
         run: scripts/build.sh "${GITHUB_REF_NAME#v}"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+      - name: Test and build Android widget APK
+        run: |
+          VER="${GITHUB_REF_NAME#v}"
+          gradle -p widgets/android testDebugUnitTest assembleDebug -PappVersion="$VER" --no-daemon
+          cp widgets/android/app/build/outputs/apk/debug/app-debug.apk "dist/weewx-lcars-android-${VER}.apk"
+          cp widgets/android/app/build/outputs/apk/debug/app-debug.apk dist/weewx-lcars-android.apk
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/*.zip
+          files: |
+            dist/*.zip
+            dist/*.apk
           generate_release_notes: true

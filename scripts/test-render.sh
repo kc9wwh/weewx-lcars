@@ -99,6 +99,27 @@ else:
     except Exception as e:
         print(f'    archive.json: bad JSON: {e}'); fail = True
 
+cj_path = os.path.join(out, 'current.json')
+if not os.path.exists(cj_path):
+    print('    MISSING current.json'); fail = True
+else:
+    try:
+        cj_raw = open(cj_path, encoding='utf-8').read()
+        leftovers = re.findall(r'\$[A-Za-z_][\w.]*', cj_raw)
+        if leftovers:
+            print(f'    current.json: unrendered Cheetah placeholders {sorted(set(leftovers))[:5]}'); fail = True
+        cj = json.loads(cj_raw)
+        for req_k in ('station', 'updated', 'primary', 'secondary', 'sensors'):
+            if req_k not in cj:
+                print(f'    current.json: missing {req_k}'); fail = True
+        prim = cj.get('primary', {})
+        for req_p in ('outTemp', 'outHumidity', 'windSpeed', 'rain'):
+            if req_p not in prim:
+                print(f'    current.json: missing primary.{req_p}'); fail = True
+        print(f'    ok  current.json  ({cj.get("sensors", {}).get("reporting")}/{cj.get("sensors", {}).get("total")} sensors)')
+    except Exception as e:
+        print(f'    current.json: bad JSON: {e}'); fail = True
+
 yr_pages = sorted(os.path.basename(p) for p in glob.glob(os.path.join(out, 'year-[0-9][0-9][0-9][0-9].html')))
 mo_pages = sorted(os.path.basename(p) for p in glob.glob(os.path.join(out, 'month-[0-9][0-9][0-9][0-9]-[0-9][0-9].html')))
 if not yr_pages:
