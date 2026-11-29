@@ -5,7 +5,7 @@ plugins {
 }
 
 val requestedVersion = providers.gradleProperty("appVersion").orNull?.trim().orEmpty()
-val resolvedVersionName = if (requestedVersion.isNotEmpty()) requestedVersion else "0.3.2"
+val resolvedVersionName = if (requestedVersion.isNotEmpty()) requestedVersion else "0.4.0"
 
 android {
     namespace = "me.roskos.lcarsweather"

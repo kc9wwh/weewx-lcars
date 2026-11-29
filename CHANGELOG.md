@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 (2026-11-28)
+
+- Added `current.json` (`skins/LCARS/current.json.tmpl`) machine-readable feed updated every report cycle with primary readings, daily extremes, secondary sensors, sensor dot status, and alert thresholds.
+- Added KDE Plasma 6 desktop and taskbar panel widget (`widgets/plasma/org.roskos.lcarsweather`) styled in the Titan.DS palette with transparent backdrop by default (`0%–100%` configurable), `current.json` + `index.html` fallback, Open-Meteo 3-day projection, and NWS alerts.
+- Added native Android home-screen widget companion app (`widgets/android/`, Kotlin + Jetpack Glance + WorkManager) with resizable compact pill, standard console, and expanded telemetry layouts, transparent backdrop by default (`0%–100%` configurable), and APK artifacts attached to GitHub Releases.
+- Added rootless Podman development and build container (`Containerfile`, `scripts/podman.sh`, `.devcontainer/devcontainer.json`) for running WeeWX 5 render tests, skin zip builds, Android unit tests, and Android APK builds without host SDK installs.
+- Documented alert condition states and triggers and streamlined `README.md` visuals.
+
 ## 0.3.2 (2026-11-22)
 
 - Added a knockout GitHub Invertocat logo hyperlink back to the `weewx-lcars` repository in the shared page footer and wall display (`kiosk.html`) footer.
